@@ -1110,10 +1110,10 @@ function bindRequests() {
 function lockHTML() {
   if (S.locked === 'remote') {
     return `<div class="lock"><h1>Dashboard is local-only</h1>
-      <p>Without a management key the dashboard only answers on localhost. Set <span class="mono">management-key</span> in config.yaml on the server, then reload this page.</p></div>`;
+      <p>Without a management key the dashboard only answers on localhost. Set <span class="mono">management-key</span> in config.yaml on the server — or the <span class="mono">CLIPROXYAPI_RUST_MANAGEMENT_KEY</span> env var on a PaaS — then reload this page.</p></div>`;
   }
   return `<div class="lock"><h1>Dashboard locked</h1>
-    <p>Enter the <span class="mono">management-key</span> from config.yaml.</p>
+    <p>Enter the <span class="mono">management-key</span> from config.yaml or the <span class="mono">CLIPROXYAPI_RUST_MANAGEMENT_KEY</span> env var.</p>
     <form data-form="unlock"><label class="sr-only" for="mk">Management key</label>
       <input id="mk" class="mono" type="password" name="key" autocomplete="current-password" required autofocus>
       <button class="btn primary" type="submit">Unlock</button>

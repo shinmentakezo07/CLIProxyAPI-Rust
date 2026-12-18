@@ -249,6 +249,7 @@ auth-dir: "~/.cli-proxy-api" # OAuth credentials (compatible with CLIProxyAPI)
 api-keys: []
 
 # Protects the dashboard + management API. Empty = only reachable from localhost.
+# A CLIPROXYAPI_RUST_MANAGEMENT_KEY env var overrides this (for PaaS deploys).
 management-key: ""
 
 proxy-url: ""               # optional upstream proxy, e.g. socks5://127.0.0.1:1080
@@ -325,6 +326,16 @@ pub fn expand_home(p: &str) -> PathBuf {
     PathBuf::from(p)
 }
 
+/// PaaS platforms (Railway and friends) inject secrets as environment variables and
+/// rebuild the container filesystem on every deploy; this env key overrides the file.
+fn override_management_key(cfg: &mut Config) {
+    if let Ok(key) = std::env::var("CLIPROXYAPI_RUST_MANAGEMENT_KEY")
+        && !key.is_empty()
+    {
+        cfg.management_key = key;
+    }
+}
+
 impl Config {
     pub fn load(path: &Path) -> Result<Self> {
         if !path.exists() {
@@ -340,14 +351,17 @@ impl Config {
 
     /// Parse compatible YAML and validate routing plus notification configuration before applying it.
     pub fn parse(text: &str) -> Result<Self> {
-        if text.trim().is_empty() {
-            return Ok(Self::default());
-        }
-        let mut doc: Yaml = serde_yaml::from_str(text).context("invalid config")?;
-        let ignored = crate::compat::normalize(&mut doc);
-        let mut cfg: Config = serde_yaml::from_value(doc).context("invalid config")?;
-        cfg.notifications.validate().map_err(anyhow::Error::msg)?;
-        cfg.ignored = ignored;
+        let mut cfg = if text.trim().is_empty() {
+            Self::default()
+        } else {
+            let mut doc: Yaml = serde_yaml::from_str(text).context("invalid config")?;
+            let ignored = crate::compat::normalize(&mut doc);
+            let mut cfg: Config = serde_yaml::from_value(doc).context("invalid config")?;
+            cfg.notifications.validate().map_err(anyhow::Error::msg)?;
+            cfg.ignored = ignored;
+            cfg
+        };
+        override_management_key(&mut cfg);
         Ok(cfg)
     }
 

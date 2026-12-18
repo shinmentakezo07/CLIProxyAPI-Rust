@@ -129,7 +129,7 @@ function configServerHTML() {
 function configAccessHTML() {
   return `<h2>Access</h2>${configStrings(['api-keys'], 'Client API keys', 'Clients send one of these keys to use the proxy. Leave empty to allow access without a key.', true)}
     <div class="cfg-divider"></div><div class="cfg-grid">${configField(['management-key'], 'Dashboard key', { type: 'password', wide: true,
-      help: 'Protects the dashboard and management API. With no key, access is limited to localhost.' })}
+      help: 'Protects the dashboard and management API. With no key, access is limited to localhost. A CLIPROXYAPI_RUST_MANAGEMENT_KEY env var overrides this field.' })}
     ${configSelect(['management-allow-remote'], 'Remote dashboard access', [['null', 'Default (allow with a dashboard key)'], ['true', 'Allow'], ['false', 'Localhost only']], {
       help: 'Remote access requires a dashboard key, even when allowed.' })}</div>`;
 }

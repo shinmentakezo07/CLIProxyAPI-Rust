@@ -334,6 +334,8 @@ Restart=always
 WantedBy=multi-user.target
 ```
 
+On a PaaS (Railway, Render, Fly.io) the container filesystem is rebuilt on every deploy, so pass the key as an environment variable instead: set `CLIPROXYAPI_RUST_MANAGEMENT_KEY` to a long random string (`openssl rand -hex 32`) in the platform's variables, redeploy, then paste the same key into the dashboard's unlock prompt. It overrides `management-key` in config.yaml; without it the dashboard answers only on localhost and shows the lock screen. The platform URL is public, so set client `api-keys` too. Mount a volume at `/root/.cli-proxy-api` as well, or every account login is lost on the next deploy.
+
 To sign in accounts on a server, open the dashboard, click **Connect account**, approve in your browser, then paste the `localhost` URL the browser lands on (it won't load, which is expected). Grok, Kimi and Meta use device codes, so they work from anywhere with nothing to paste. `cliproxyapi-rust login <provider>` on the server works the same way.
 
 ## How it works
